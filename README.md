@@ -12,7 +12,7 @@ The current design target is the Weather Command Center layout shown below, incl
 
 ## Status
 
-**v0.2.4 — layout redesign and expanded weather backgrounds**
+**v0.2.5 — correctly display missing rain probabilities**
 
 The project is being developed as a standalone Lovelace custom card with HACS distribution in mind.
 
