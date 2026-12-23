@@ -1,0 +1,39 @@
+name: Release v0.2.6
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/release-v0.2.6.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate release
+        run: |
+          node --check src/weather-command-center.js
+          npm run build
+          node --check dist/weather-command-center.js
+          git diff --exit-code -- dist/weather-command-center.js
+          npm test
+          node -e "if (require('./package.json').version !== '0.2.6') process.exit(1)"
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if gh release view v0.2.6 >/dev/null 2>&1; then
+            echo 'Release v0.2.6 already exists.'
+            exit 0
+          fi
+          gh release create v0.2.6 --target "${GITHUB_SHA}" --title "Weather Command Center v0.2.6" --notes "Move weather condition beside temperature; show Ecowitt seasonal rain total; add a local qualitative 1–3 hour rain-risk indicator using available station observations and pressure-cycle history."

@@ -1,9 +1,10 @@
 {
   "name": "weather-command-center",
-  "version": "0.2.5",
+  "version": "0.2.6",
   "private": true,
   "description": "Home Assistant Weather Command Center custom card",
   "scripts": {
-    "build": "node scripts/build.mjs"
+    "build": "node scripts/build.mjs",
+    "test": "node --test tests/weather-command-center.test.cjs"
   }
 }

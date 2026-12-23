@@ -12,7 +12,7 @@ The current design target is the Weather Command Center layout shown below, incl
 
 ## Status
 
-**v0.2.5 — correctly display missing rain probabilities**
+**v0.2.6 — seasonal rainfall and local short-term rain risk**
 
 The project is being developed as a standalone Lovelace custom card with HACS distribution in mind.
 
@@ -27,6 +27,8 @@ The project is being developed as a standalone Lovelace custom card with HACS di
 - Radar timeline controls and zoom
 - Home Assistant weather forecast API integration
 - Up to 7 daily forecast tiles
+- Seasonal rainfall from the Ecowitt gateway rain-year counter
+- Local 1–3 hour rain-risk indicator with pressure-cycle adjustment
 - Dynamic weather-themed backgrounds
 - Bundled photographic weather backgrounds for HACS installs
 - Optional photographic background URLs
@@ -49,12 +51,12 @@ The project is being developed as a standalone Lovelace custom card with HACS di
 
 ## Installation
 
-### HACS — Custom Repository
+### Marketplace (formerly HACS) — Custom Repository
 
-1. Open **HACS**.
+1. Open **Marketplace** (HACS on older installations).
 2. Open **Dashboard**.
 3. Open the three-dot menu and select **Custom repositories**.
-4. Add `louisjferreira/weather-command-center`.
+4. Add `louisjferreira/ha-weather-command-center`.
 5. Select **Dashboard** as the repository type.
 6. Install **Weather Command Center**.
 
@@ -94,6 +96,8 @@ wittboy:
   dew_point: sensor.ecowitt_dewpoint_80bf
   rain_rate: sensor.ecowitt_rain_rate_80bf
   rain_24h: sensor.ecowitt_0x7c_80bf
+  rain_season: sensor.ecowitt_yearly_rain_80bf
+  absolute_pressure: sensor.ecowitt_pressure_absolute
   solar: sensor.ecowitt_solar_radiation_80bf
 
 station_name: Wittboy
@@ -104,6 +108,16 @@ weather_underground:
 The entity IDs above are an example based on one Ecowitt installation. Other users can substitute their own entities.
 
 The card will use attributes from `weather_entity` for the main current conditions when dedicated entities are not supplied.
+
+## Seasonal rainfall and local rain risk
+
+The seasonal total comes from the Ecowitt gateway's yearly rainfall counter, whose reset month is configured under the gateway's Rainfall Season setting. For example, choose the start of your rainy season on the gateway if it differs from January; the card does not reset or alter the device. Set `wittboy.rain_season` (or `rain_season_entity`) to override the default piezo yearly sensor. The card converts inch-based totals to mm. It never substitutes a lifetime total for a season total.
+
+The Local rain risk (next 1–3 hours) uses a deliberately qualitative, **uncalibrated** station heuristic: temperature/dew-point spread, moisture, rising dew point, changing daytime sunlight, increasing gusts, and a pressure anomaly. It compares the latest three-hour absolute-pressure change with the median change at the same time over the previous three days, requiring at least two historical comparisons. This helps avoid mistaking routine daily pressure cycles for an approaching storm. If Recorder history is absent, that trend is excluded and the card labels the estimate as limited. Current rain detected by a configured rain-state sensor or nonzero rain rate is shown as an observation, not a forecast.
+
+The risk bands are Low, Moderate and High. They are not probabilities or severe-weather warnings; local ground sensors cannot measure the atmospheric lift or instability needed for thunderstorms. Real provider rain probabilities remain separate in the daily forecast. Missing or stale core observations display Unavailable. No external data upload or additional integration is needed.
+
+Optional mappings: `wittboy.absolute_pressure` or `absolute_pressure_entity`; `wittboy.rain_state` or `rain_state_entity`. Use the absolute pressure sensor for trends to avoid sea-level calibration jumps.
 
 ## Radar
 
